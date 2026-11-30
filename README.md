@@ -1,5 +1,3 @@
-
-
 > **[中文化] markitdown**
 >
 > 此项目是 [microsoft/markitdown](https://github.com/microsoft/markitdown) 的中文翻译版本。
@@ -403,77 +401,4 @@ print(result.markdown)
 返回结构化字段的模型会将其作为 YAML front matter 前置到 Markdown。
 单个文档使用顶层 `fields` 映射。当服务返回多个文档时，front matter
 改为包含按服务顺序排列的 `documents` 列表，每个文档有单独的 `fields` 映射。
-未提取到字段的文档在该列表中保留空映射；当所有文档字段均为空时不输出
-front matter。选择组表示为所选值的列表。
-
-使用大型语言模型进行图像描述（目前仅适用于 pptx 和图片文件），请提供 `llm_client` 和 `llm_model`：
-
-```python
-from markitdown import MarkItDown
-from openai import OpenAI
-
-client = OpenAI(max_retries=5)
-md = MarkItDown(llm_client=client, llm_model="gpt-4o", llm_prompt="optional custom prompt")
-result = md.convert("example.jpg")
-print(result.markdown)
-```
-
-`max_retries` 控制 OpenAI 客户端对可重试错误的自动重试（默认为 2）；`5` 允许最多六次带退避的尝试。请参阅 [OpenAI SDK 重试文档](https://github.com/openai/openai-python#retries)。
-
-如果任一次尝试成功，图像转换会正常继续。如果客户端在耗尽重试后抛出错误，或遇到不可重试的错误，MarkItDown 会尝试其他适用的转换器，仅当全部失败时才抛出 `FileConversionException`。
-
-### Docker
-
-```sh
-docker build -t markitdown:latest .
-docker run --rm -i markitdown:latest < ~/your-file.pdf > output.md
-```
-
-## 贡献
-
-在开始重要工作之前，请阅读[贡献什么](#what-to-contribute)，其中描述了本仓库的范围内外。
-
-本项目欢迎贡献和建议。大多数贡献需要你同意
-贡献者许可协议（CLA），声明你有权且实际授予我们
-使用你的贡献的权利。详情请访问 https://cla.opensource.microsoft.com。
-
-提交 Pull Request 时，CLA 机器人会自动判断你是否需要提供
-CLA 并相应地装饰 PR（例如状态检查、评论）。只需遵循机器人
-提供的说明。使用我们的 CLA 时，所有仓库只需执行一次。
-
-本项目已采用 [Microsoft 开源行为准则](https://opensource.microsoft.com/codeofconduct/)。
-更多信息请参阅[行为准则 FAQ](https://opensource.microsoft.com/codeofconduct/faq/)，或
-联系 [opencode@microsoft.com](mailto:opencode@microsoft.com) 提出其他问题或评论。
-
-### 贡献什么
-
-MarkItDown 是一个 Python 工具，用于将文件转换为 Markdown 以供 LLM 及相关文本分析流水线使用。本仓库旨在提供可集成到其他系统中的 Python 库——而非构建在其上的最终用户应用。
-
-#### 范围内
-
-- 提升现有转换器的保真度（新格式的添加较为谨慎——尤其是当它们引入新依赖时。大多数情况下，新格式可通过[第三方插件](#extending-markitdown-without-changing-this-repository)更好地支持。）
-- Bug 修复、性能改进和安全修复
-- `markitdown` 命令行界面
-- `markitdown-mcp` 包
-- 测试、文档和开发者工具
-
-#### 范围外
-
-我们无法接受额外的应用、服务或服务器。这包括：
-
-- Web 服务器、REST 或 HTTP API，以及托管转换服务
-- Web 前端和基于浏览器的用户界面
-- 桌面和移动应用（PyQt、PySide、Tkinter、Electron、Flutter 等）
-
-这类项目确实很有用，我们更希望看到它们蓬勃发展而非被拒之门外。如果你有兴趣为 MarkItDown 提供 Web 服务、API 或图形应用，请将其作为依赖 [PyPI 上的 `markitdown`](https://pypi.org/project/markitdown/) 的独立包或项目来维护。
-
-### 不修改本仓库扩展 MarkItDown
-
-MarkItDown 支持第三方插件，因此新格式的支持可以独立于本仓库发布和安装：
-
-```sh
-markitdown --list-plugins
-markitdown --use-plugins path-to-file.pdf
-```
-
-请参阅 `packages/markitdown-sample-plugin` 开始，并为你的仓库打上 `#markitdown-plugin` 标签，以便他人
+未提取到字段的文档在该列表中保留空映射；当所有文档字段均为空

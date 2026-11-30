@@ -1,34 +1,34 @@
-# MarkItDown OCR Plugin
+# MarkItDown OCR 插件
 
-LLM Vision plugin for MarkItDown that extracts text from images embedded in PDF, DOCX, PPTX, and XLSX files.
+MarkItDown 的 LLM Vision 插件，用于从 PDF、DOCX、PPTX 和 XLSX 文件中嵌入的图片提取文本。
 
-Uses the same `llm_client` / `llm_model` pattern that MarkItDown already supports for image descriptions — no new ML libraries or binary dependencies required.
+复用 MarkItDown 已支持的 `llm_client` / `llm_model` 模式（与图片描述相同）——无需新增 ML 库或二进制依赖。
 
-## Features
+## 功能
 
-- **Enhanced PDF Converter**: Extracts text from images within PDFs, with full-page OCR fallback for scanned documents
-- **Enhanced DOCX Converter**: OCR for images in Word documents
-- **Enhanced PPTX Converter**: OCR for images in PowerPoint presentations
-- **Enhanced XLSX Converter**: OCR for images in Excel spreadsheets
-- **Context Preservation**: Maintains document structure and flow when inserting extracted text
+- **增强的 PDF 转换器**：从 PDF 内的图片提取文本，扫描文档支持整页 OCR 回退
+- **增强的 DOCX 转换器**：对 Word 文档中的图片进行 OCR
+- **增强的 PPTX 转换器**：对 PowerPoint 演示文稿中的图片进行 OCR
+- **增强的 XLSX 转换器**：对 Excel 电子表格中的图片进行 OCR
+- **上下文保留**：插入提取文本时保持文档结构和行文顺序
 
-## Installation
+## 安装
 
-Requires `markitdown>=0.1.8,<0.2.0`, which provides the Office image-rendering hooks used by this plugin. Installing the plugin automatically resolves a compatible core version.
+需要 `markitdown>=0.1.8,<0.2.0`，该版本提供本插件使用的 Office 图片渲染钩子。安装插件会自动解析兼容的核心版本。
 
 ```bash
 pip install markitdown-ocr
 ```
 
-The plugin uses whatever OpenAI-compatible client you already have. Install one if you don't have it yet:
+插件使用你已有的任意 OpenAI 兼容客户端。如尚未安装，请先安装：
 
 ```bash
 pip install openai
 ```
 
-## Usage
+## 用法
 
-### Command Line
+### 命令行
 
 ```bash
 markitdown document.pdf --use-plugins --llm-client openai --llm-model gpt-4o
@@ -36,7 +36,7 @@ markitdown document.pdf --use-plugins --llm-client openai --llm-model gpt-4o
 
 ### Python API
 
-Pass `llm_client` and `llm_model` to `MarkItDown()` exactly as you would for image descriptions:
+像图片描述一样，将 `llm_client` 和 `llm_model` 传给 `MarkItDown()`：
 
 ```python
 from markitdown import MarkItDown
@@ -52,11 +52,11 @@ result = md.convert("document_with_images.pdf")
 print(result.text_content)
 ```
 
-If no `llm_client` is provided the plugin still loads, but OCR is silently skipped — falling back to the standard built-in converter.
+如果未提供 `llm_client`，插件仍会加载，但会静默跳过 OCR——回退到标准内置转换器。
 
-### Custom Prompt
+### 自定义提示词
 
-Override the default extraction prompt for specialized documents:
+为特殊文档覆盖默认提取提示词：
 
 ```python
 md = MarkItDown(
@@ -67,9 +67,9 @@ md = MarkItDown(
 )
 ```
 
-### Any OpenAI-Compatible Client
+### 任意 OpenAI 兼容客户端
 
-Works with any client that follows the OpenAI API:
+适用于任何遵循 OpenAI API 的客户端：
 
 ```python
 from openai import AzureOpenAI
@@ -85,56 +85,56 @@ md = MarkItDown(
 )
 ```
 
-## How It Works
+## 工作原理
 
-When `MarkItDown(enable_plugins=True, llm_client=..., llm_model=...)` is called:
+调用 `MarkItDown(enable_plugins=True, llm_client=..., llm_model=...)` 时：
 
-1. MarkItDown discovers the plugin via the `markitdown.plugin` entry point group
-2. It calls `register_converters()`, forwarding all kwargs including `llm_client` and `llm_model`
-3. The plugin creates an `LLMVisionOCRService` from those kwargs
-4. Four OCR-enhanced converters are registered at **priority -1.0** — before the built-in converters at priority 0.0
+1. MarkItDown 通过 `markitdown.plugin` 入口点组发现插件
+2. 调用 `register_converters()`，转发所有 kwargs（包括 `llm_client` 和 `llm_model`）
+3. 插件用这些 kwargs 创建 `LLMVisionOCRService`
+4. 注册四个 OCR 增强转换器，**优先级为 -1.0**——先于优先级 0.0 的内置转换器
 
-When a file is converted:
+转换文件时：
 
-1. The OCR converter accepts the file
-2. It extracts embedded images from the document
-3. Each image is sent to the LLM with an extraction prompt
-4. The returned text is placed alongside document content (XLSX images follow their sheet's table)
-5. If the LLM call fails, conversion continues without that image's text
+1. OCR 转换器接收文件
+2. 从文档中提取嵌入图片
+3. 每张图片连同提取提示词发送给 LLM
+4. 返回的文本放在文档内容旁（XLSX 图片跟随其工作表的表格）
+5. 若 LLM 调用失败，转换继续，仅缺少该图片的文本
 
-The DOCX, PPTX, and XLSX converters subclass their core counterparts and override the same semi-private `_image_to_html` method. Core handles native content, preprocessing, and placement; the plugin supplies escaped OCR HTML, which passes through the shared HTML-to-Markdown renderer. PDF uses its separate existing pipeline.
+DOCX、PPTX 和 XLSX 转换器继承各自核心实现，并覆盖同一个半私有方法 `_image_to_html`。核心负责原生内容、预处理和放置；插件提供转义后的 OCR HTML，经共享的 HTML 转 Markdown 渲染器处理。PDF 使用其独立的现有流水线。
 
-## Supported File Formats
+## 支持的文件格式
 
 ### PDF
 
-- Embedded images are extracted by position (via `page.images` / page XObjects) and OCR'd inline, interleaved with the surrounding text in vertical reading order.
-- **Scanned PDFs** (pages with no extractable text) are detected automatically: each page is rendered at 300 DPI and sent to the LLM as a full-page image.
-- **Malformed PDFs** that pdfplumber/pdfminer cannot open (e.g. truncated EOF) are retried with PyMuPDF page rendering, so content is still recovered.
+- 嵌入图片按位置提取（通过 `page.images` / 页面 XObject），就地 OCR，并按垂直阅读顺序与周围文本交错。
+- **扫描版 PDF**（无可提取文本的页面）自动检测：每页以 300 DPI 渲染，作为整页图片发送给 LLM。
+- **损坏的 PDF**（pdfplumber/pdfminer 无法打开，如 EOF 截断）改用 PyMuPDF 页面渲染重试，仍可恢复内容。
 
 ### DOCX
 
-- Inherits core DOCX preprocessing, styles, math, and Mammoth conversion.
-- Mammoth provides each embedded image to `_image_to_html`. OCR fragments are inserted into the document's HTML before Markdown rendering, not substituted into finished Markdown.
-- Block fragments split enclosing paragraphs where necessary and remain inside their table cell or list item. Table-cell line breaks follow the shared HTML converter's existing limitations.
+- 继承核心 DOCX 的预处理、样式、数学公式和 Mammoth 转换。
+- Mammoth 将每张嵌入图片提供给 `_image_to_html`。OCR 片段在 Markdown 渲染前插入文档 HTML，而非替换到已完成的 Markdown 中。
+- 块级片段必要时拆分所在段落，并保留在其表格单元格或列表项内。表格单元格换行遵循共享 HTML 转换器的现有局限。
 
 ### PPTX
 
-- Picture shapes, placeholder shapes with images, and images inside groups are all supported.
-- Inherits core shape ordering, native text, tables, charts, and speaker notes.
-- Slide content now uses the core converter's real line breaks rather than the old plugin's literal `\n` text, and inherits its empty-title and empty-notes handling.
-- If an `llm_client` is configured, the LLM is asked for a description first; OCR is used as the fallback when no description is returned.
+- 支持图片形状、含图片的占位符形状以及组内图片。
+- 继承核心的形状排序、原生文本、表格、图表和演讲者备注。
+- 幻灯片内容现使用核心转换器的真实换行，而非旧插件的字面 `\n` 文本，并继承其空标题和空备注处理。
+- 若配置了 `llm_client`，先请求 LLM 描述；未返回描述时回退到 OCR。
 
 ### XLSX
 
-- Inherits core workbook repair and table rendering; images are read from the same repaired workbook.
-- Images are listed under a `### Images in this sheet:` section after the sheet's data table — they are not interleaved into the table rows.
-- Sheet heading spacing follows the core converter; no new cell-position labels are added.
-- Legacy `.xls` files remain handled by the existing core converter, without image OCR.
+- 继承核心的工作簿修复和表格渲染；图片从同一修复后的工作簿读取。
+- 图片列在工作表数据表之后的 `### Images in this sheet:` 小节下——不交错到表格行中。
+- 工作表标题间距遵循核心转换器；不新增单元格位置标签。
+- 旧版 `.xls` 文件仍由现有核心转换器处理，不做图片 OCR。
 
-### Output format
+### 输出格式
 
-Every extracted OCR block is wrapped as:
+每个提取的 OCR 块包装为：
 
 ```text
 *[Image OCR]
@@ -142,15 +142,15 @@ Every extracted OCR block is wrapped as:
 [End OCR]*
 ```
 
-For Office formats, recognized text is escaped as literal HTML text before Markdown rendering. Markdown escaping and line breaks therefore follow the shared HTML converter: for example, underscores may be backslash-escaped, and direct converter results use Markdown hard breaks. `MarkItDown` subsequently strips trailing whitespace from each output line. Empty recognition retains the native image representation (XLSX normally omits images).
+对于 Office 格式，识别文本在 Markdown 渲染前转义为字面 HTML 文本。因此 Markdown 转义和换行遵循共享 HTML 转换器：例如下划线可能被反斜杠转义，直接转换器结果使用 Markdown 硬换行。`MarkItDown` 随后会去除每行输出末尾的空白。识别为空时保留原生图片表示（XLSX 通常省略图片）。
 
-Repeated image bytes are recognized once per conversion, while the result is placed at every occurrence. The cache is not shared across documents or service overrides.
+重复的图片字节每次转换只识别一次，但结果会放在每个出现位置。缓存不跨文档或服务覆盖共享。
 
-## Troubleshooting
+## 故障排查
 
-### OCR text missing from output
+### 输出中缺少 OCR 文本
 
-The most likely cause is a missing `llm_client` or `llm_model`. Verify:
+最可能的原因是缺少 `llm_client` 或 `llm_model`。请检查：
 
 ```python
 from openai import OpenAI
@@ -163,30 +163,30 @@ md = MarkItDown(
 )
 ```
 
-### Plugin not loading
+### 插件未加载
 
-Confirm the plugin is installed and discovered:
+确认插件已安装并被发现：
 
 ```bash
 markitdown --list-plugins   # should show: ocr
 ```
 
-### API errors
+### API 错误
 
-The plugin propagates LLM API errors as warnings and continues conversion. Check your API key, quota, and that the chosen model supports vision inputs.
+插件将 LLM API 错误作为警告传播并继续转换。请检查 API 密钥、配额，以及所选模型是否支持视觉输入。
 
-For Office OCR, a service-reported error emits a warning and retains native image rendering. Exceptions raised by custom OCR services propagate from direct converter calls; `MarkItDown` can retry another applicable converter through its normal fallback behavior.
+对于 Office OCR，服务报告的错误会发出警告并保留原生图片渲染。自定义 OCR 服务抛出的异常会从直接转换器调用中传播；`MarkItDown` 可通过其常规回退行为重试另一个适用的转换器。
 
-## Development
+## 开发
 
-### Running Tests
+### 运行测试
 
 ```bash
 cd packages/markitdown-ocr
 pytest tests/ -v
 ```
 
-### Building from Source
+### 从源码构建
 
 ```bash
 git clone https://github.com/microsoft/markitdown.git
@@ -194,19 +194,19 @@ cd markitdown
 pip install -e 'packages/markitdown[docx,pptx,xlsx]' -e packages/markitdown-ocr
 ```
 
-## Contributing
+## 贡献
 
-Contributions are welcome! See the [MarkItDown repository](https://github.com/microsoft/markitdown) for guidelines.
+欢迎贡献！请参阅 [MarkItDown 仓库](https://github.com/microsoft/markitdown) 了解指南。
 
-## License
+## 许可证
 
-MIT — see [LICENSE](LICENSE).
+MIT — 见 [LICENSE](LICENSE)。
 
-## Changelog
+## 更新日志
 
-### 0.1.0 (Initial Release)
+### 0.1.0（初始发布）
 
-- LLM Vision OCR for PDF, DOCX, PPTX, XLSX
-- Full-page OCR fallback for scanned PDFs
-- Context-aware inline text insertion
-- Priority-based converter replacement (no code changes required)
+- 针对 PDF、DOCX、PPTX、XLSX 的 LLM Vision OCR
+- 扫描版 PDF 的整页 OCR 回退
+- 上下文感知的内联文本插入
+- 基于优先级的转换器替换（无需修改代码）

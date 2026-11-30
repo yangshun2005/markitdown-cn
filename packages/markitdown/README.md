@@ -1,7 +1,7 @@
 # MarkItDown
 
 > [!TIP]
-> MarkItDown 是一个 Python 包和命令行工具，用于将各种文件转换为 Markdown（例如用于索引、文本分析等）。
+> MarkItDown 是一个 Python 包和 CLI 工具，用于将各种文件转换为 Markdown（例如用于索引、文本分析等）。
 >
 > 更多信息和完整文档，请参阅 GitHub 上的项目 [README.md](https://github.com/microsoft/markitdown)。
 
@@ -26,7 +26,7 @@ pip install -e 'packages/markitdown[all]'
 
 ## 用法
 
-### 命令行
+### CLI
 
 ```bash
 markitdown path-to-file.pdf > document.md
